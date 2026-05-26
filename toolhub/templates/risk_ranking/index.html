@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Risk Ranking — Facility Intelligence Tool Hub{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/risk_ranking.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="tool-header">
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Hub
+    </a>
+    <h1><i class="fa-solid fa-table-columns"></i> Risk Ranking</h1>
+</div>
+
+<!-- ── Upload Area ──────────────────────────────── -->
+<div id="upload-area" class="upload-area">
+    <div class="upload-box" id="drop-zone">
+        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+        <p class="upload-title">Drop your <strong>.xlsx</strong> file here</p>
+        <p class="upload-sub">or click to browse</p>
+        <input type="file" id="file-input" accept=".xlsx" hidden>
+    </div>
+    <div id="upload-progress" class="upload-progress" hidden>
+        <div class="progress-status" id="progress-status">Uploading… 0%</div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+    <div id="upload-error" class="upload-error" hidden></div>
+</div>
+
+<!-- ── Spreadsheet Workspace ────────────────────── -->
+<div id="workspace" class="workspace" hidden>
+    <div class="ws-topbar">
+        <div class="ws-file-info">
+            <i class="fa-solid fa-file-excel"></i>
+            <span id="file-name"></span>
+            <span id="file-stats" class="ws-stats"></span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="resetWorkspace()">
+            <i class="fa-solid fa-arrow-rotate-left"></i> New File
+        </button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <!-- Column management -->
+        <div class="tb-group">
+            <button class="btn btn-sm" id="btn-col-mgr" title="Manage columns: show, hide, freeze">
+                <i class="fa-solid fa-table-columns"></i> Columns
+            </button>
+            <button class="btn btn-sm" id="btn-add-col" title="Add column">
+                <i class="fa-solid fa-plus"></i> Column
+            </button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- Formatting -->
+        <div class="tb-group">
+            <button class="btn btn-sm tb-fmt" data-fmt="bold" title="Bold"><b>B</b></button>
+            <button class="btn btn-sm tb-fmt" data-fmt="italic" title="Italic"><i>I</i></button>
+            <button class="btn btn-sm tb-fmt" data-fmt="underline" title="Underline"><u>U</u></button>
+            <label class="tb-color-wrap" title="Text color">
+                <span class="tb-color-label">A</span>
+                <input type="color" id="fmt-text-color" value="#1a1a1a" class="tb-color-input">
+            </label>
+            <label class="tb-color-wrap" title="Background color">
+                <span class="tb-color-label bg-swatch"><i class="fa-solid fa-fill-drip"></i></span>
+                <input type="color" id="fmt-bg-color" value="#ffffff" class="tb-color-input">
+            </label>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- Conditional formatting -->
+        <div class="tb-group">
+            <button class="btn btn-sm" id="btn-cond-fmt" title="Conditional formatting">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Cond. Format
+            </button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- Run All Auto -->
+        <div class="tb-group">
+            <button class="btn btn-sm btn-primary" id="btn-run-all-auto" title="Run all auto steps at once">
+                <i class="fa-solid fa-bolt"></i> Run All Auto
+            </button>
+        </div>
+
+        <div class="tb-sep"></div>
+
+        <!-- Download -->
+        <div class="tb-group">
+            <button class="btn btn-sm" id="btn-download" title="Download as .xlsx">
+                <i class="fa-solid fa-download"></i> Download
+            </button>
+        </div>
+    </div>
+
+    <!-- Auto progress overlay -->
+    <div id="auto-progress" class="auto-progress" hidden>
+        <div class="auto-progress-inner">
+            <div class="auto-progress-status" id="auto-progress-status">Running…</div>
+            <div class="progress-track">
+                <div class="progress-fill" id="auto-progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selection feedback -->
+    <div class="feedback-bar" id="feedback-bar">
+        <span id="fb-selection">No selection</span>
+        <span id="fb-info"></span>
+    </div>
+
+    <!-- Table viewport -->
+    <div class="table-viewport" id="table-viewport">
+        <table class="sheet-table" id="sheet-table">
+            <thead id="sheet-thead"></thead>
+            <tbody id="sheet-tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Modals ───────────────────────────────────── -->
+
+<!-- Add Column Modal -->
+<div class="modal-overlay" id="modal-add-col" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h3>Add Column</h3>
+            <button class="modal-close" onclick="closeModal('modal-add-col')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <label>Column name
+                <input type="text" id="new-col-name" class="input" placeholder="e.g. Risk Score">
+            </label>
+            <label>Insert position
+                <select id="new-col-pos" class="input"></select>
+            </label>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-sm btn-primary" id="auto-add-cols" title="Add 'New Risk Score' and 'Notes' after 'Total Risk Score'">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Auto
+            </button>
+            <span style="flex:1"></span>
+            <button class="btn btn-outline" onclick="closeModal('modal-add-col')">Cancel</button>
+            <button class="btn btn-primary" id="confirm-add-col">Add</button>
+        </div>
+    </div>
+</div>
+
+<!-- Column Manager Modal -->
+<div class="modal-overlay" id="modal-col-mgr" hidden>
+    <div class="modal modal-wide">
+        <div class="modal-head">
+            <h3>Manage Columns</h3>
+            <button class="modal-close" onclick="closeModal('modal-col-mgr')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="col-mgr-actions">
+                <div class="col-mgr-action-group">
+                    <button class="btn btn-sm btn-primary" id="col-auto" title="Hide A,B,D–H,M–R and freeze C,I,J,K,L">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Auto
+                    </button>
+                </div>
+                <div class="col-mgr-action-group">
+                    <span class="tb-label">Visible:</span>
+                    <button class="btn btn-sm" id="col-show-all">All</button>
+                    <button class="btn btn-sm" id="col-show-none">None</button>
+                </div>
+                <div class="col-mgr-action-group">
+                    <span class="tb-label">Frozen:</span>
+                    <button class="btn btn-sm" id="col-freeze-none">Clear All</button>
+                </div>
+            </div>
+            <div class="col-mgr-table-wrap">
+                <table class="col-mgr-table" id="col-mgr-table">
+                    <thead>
+                        <tr>
+                            <th>Column</th>
+                            <th class="col-mgr-check-col">Visible</th>
+                            <th class="col-mgr-check-col">Frozen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="col-mgr-body"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-primary" onclick="closeModal('modal-col-mgr')">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- Right-click context menu for column headers -->
+<div id="col-context-menu" class="context-menu" hidden>
+    <button class="ctx-item" id="ctx-hide-col">
+        <i class="fa-solid fa-eye-slash"></i> Hide this column
+    </button>
+    <button class="ctx-item" id="ctx-freeze-col">
+        <i class="fa-solid fa-thumbtack"></i> Freeze this column
+    </button>
+    <button class="ctx-item" id="ctx-unfreeze-col">
+        <i class="fa-solid fa-thumbtack"></i> Unfreeze this column
+    </button>
+    <div class="ctx-sep"></div>
+    <button class="ctx-item" id="ctx-open-mgr">
+        <i class="fa-solid fa-table-columns"></i> Manage all columns…
+    </button>
+</div>
+
+<!-- Conditional Formatting Modal -->
+<div class="modal-overlay" id="modal-cond-fmt" hidden>
+    <div class="modal modal-wide">
+        <div class="modal-head">
+            <h3>Conditional Formatting</h3>
+            <button class="modal-close" onclick="closeModal('modal-cond-fmt')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Auto risk score section -->
+            <div class="cond-auto-section">
+                <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Auto — Risk Score Comparison</h4>
+                <p class="cond-auto-desc">
+                    Copies "Total Risk Score" values into "New Risk Score", highlights the
+                    Total Risk Score column, and flags any New Risk Score cell that differs.
+                </p>
+                <div class="cond-row">
+                    <label>Total Risk Score highlight
+                        <input type="color" id="auto-trs-color" value="#d4a017" class="input input-color">
+                    </label>
+                    <label>Mismatch highlight
+                        <input type="color" id="auto-mismatch-color" value="#dc3545" class="input input-color">
+                    </label>
+                </div>
+                <div style="text-align:right">
+                    <button class="btn btn-primary" id="auto-cond-apply">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Apply Auto
+                    </button>
+                </div>
+            </div>
+
+            <div id="cond-rules-list" class="cond-rules-list"></div>
+            <div class="cond-rule-form">
+                <h4>New Rule</h4>
+                <div class="cond-row">
+                    <label>Column
+                        <select id="cond-col" class="input"></select>
+                    </label>
+                    <label>Condition
+                        <select id="cond-op" class="input">
+                            <option value="gt">Greater than</option>
+                            <option value="lt">Less than</option>
+                            <option value="eq">Equal to</option>
+                            <option value="neq">Not equal to</option>
+                            <option value="contains">Contains</option>
+                            <option value="between">Between</option>
+                            <option value="empty">Is empty</option>
+                            <option value="not_empty">Is not empty</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="cond-row">
+                    <label>Value
+                        <input type="text" id="cond-val1" class="input" placeholder="Value">
+                    </label>
+                    <label id="cond-val2-wrap" hidden>and
+                        <input type="text" id="cond-val2" class="input" placeholder="Upper bound">
+                    </label>
+                </div>
+                <div class="cond-row">
+                    <label>Text color
+                        <input type="color" id="cond-text-color" value="#ffffff" class="input input-color">
+                    </label>
+                    <label>Background
+                        <input type="color" id="cond-bg-color" value="#dc3545" class="input input-color">
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-outline" onclick="closeModal('modal-cond-fmt')">Close</button>
+            <button class="btn btn-primary" id="confirm-cond-rule">Add Rule</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/risk_ranking.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Facility Intelligence Tool Hub — Dashboard{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Facility Intelligence Tool Hub</h1>
+    <p>Select a tool to get started.</p>
+</section>
+
+<section class="tool-grid">
+    {% for tool in tools %}
+    <a href="{{ tool.url }}" class="tool-card">
+        <div class="tool-icon">
+            <i class="fa-solid {{ tool.icon }}"></i>
+        </div>
+        <h2>{{ tool.name }}</h2>
+        <p>{{ tool.description }}</p>
+    </a>
+    {% empty %}
+    <p class="empty-state">No tools registered yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}

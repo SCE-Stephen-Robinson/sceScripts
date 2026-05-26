@@ -1,0 +1,226 @@
+/* ── Reset & Base ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --bg:        #f4f5f7;
+    --surface:   #ffffff;
+    --card:      #ffffff;
+    --border:    #e2e4e9;
+    --text:      #1a1a1a;
+    --muted:     #6b7280;
+    --accent:    #d4a017;
+    --accent-lt: #e6b422;
+    --accent-dk: #b8860b;
+    --black:     #1a1a1a;
+    --danger:    #dc3545;
+    --success:   #28a745;
+    --radius:    .75rem;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ── Navbar ──────────────────────────────────────── */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 4rem;
+    background: var(--black);
+    border-bottom: .1875rem solid var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-brand {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    letter-spacing: .02em;
+}
+
+.nav-brand img {
+    height: 2.25rem;
+    width: auto;
+    background: #ffffff;
+    border-radius: .375rem;
+    padding: .25rem .5rem;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-links a {
+    color: rgba(255, 255, 255, .7);
+    text-decoration: none;
+    font-size: .9rem;
+    font-weight: 500;
+    transition: color .2s;
+}
+.nav-links a:hover { color: var(--accent-lt); }
+
+/* ── Layout ──────────────────────────────────────── */
+.container {
+    max-width: 68.75rem;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+/* ── Hub / Dashboard ─────────────────────────────── */
+.hero {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+.hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--black);
+    margin-bottom: .4rem;
+}
+.hero p {
+    color: var(--muted);
+    font-size: 1.05rem;
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16.25rem, 1fr));
+    gap: 1.5rem;
+}
+
+.tool-card {
+    background: var(--card);
+    border: .0625rem solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem 1.5rem;
+    text-decoration: none;
+    color: var(--text);
+    transition: transform .15s, border-color .2s, box-shadow .2s;
+}
+.tool-card:hover {
+    transform: translateY(-.25rem);
+    border-color: var(--accent);
+    box-shadow: 0 .5rem 1.5rem rgba(212, 160, 23, .15);
+}
+.tool-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: .875rem;
+    background: rgba(212, 160, 23, .1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--accent-dk);
+    margin-bottom: 1rem;
+}
+.tool-card h2 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--black);
+    margin-bottom: .35rem;
+}
+.tool-card p {
+    font-size: .875rem;
+    color: var(--muted);
+}
+
+.empty-state {
+    color: var(--muted);
+    text-align: center;
+    grid-column: 1 / -1;
+    padding: 3rem;
+}
+
+/* ── Tool page header ────────────────────────────── */
+.tool-header {
+    margin-bottom: 2rem;
+}
+.tool-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: .5rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--black);
+}
+.back-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    transition: color .2s;
+}
+.back-link:hover { color: var(--accent-dk); }
+
+/* ── Calculator ──────────────────────────────────── */
+.calculator-wrap {
+    max-width: 21.25rem;
+    margin: 0 auto;
+    background: var(--card);
+    border: .0625rem solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 .125rem .75rem rgba(0, 0, 0, .06);
+}
+
+.calc-display {
+    background: var(--black);
+    color: #ffffff;
+    padding: 1.2rem 1.5rem;
+    text-align: right;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    overflow-x: auto;
+    white-space: nowrap;
+    border-bottom: .1875rem solid var(--accent);
+}
+
+.calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .0625rem;
+    background: var(--border);
+}
+
+.calc-btn {
+    background: var(--surface);
+    border: none;
+    color: var(--text);
+    font-size: 1.15rem;
+    padding: 1.1rem;
+    cursor: pointer;
+    transition: background .12s;
+    font-family: inherit;
+}
+.calc-btn:hover { background: #f0f0f0; }
+.calc-btn:active { background: #e5e5e5; }
+
+.calc-btn.op { color: var(--accent-dk); font-weight: 600; }
+.calc-btn.clear { color: var(--danger); font-weight: 600; }
+.calc-btn.eq {
+    background: var(--accent);
+    color: #ffffff;
+    grid-row: span 2;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+.calc-btn.eq:hover { background: var(--accent-dk); }
+.calc-btn.zero { grid-column: span 2; }

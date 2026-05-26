@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Calculator — Facility Intelligence Tool Hub{% endblock %}
+
+{% block content %}
+<div class="tool-header">
+    <a href="{% url 'dashboard' %}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> Back to Hub
+    </a>
+    <h1><i class="fa-solid fa-calculator"></i> Calculator</h1>
+</div>
+
+<div class="calculator-wrap">
+    <div class="calc-display" id="display">0</div>
+    <div class="calc-grid">
+        <button class="calc-btn clear" onclick="clearCalc()">C</button>
+        <button class="calc-btn op" onclick="setOp('/')">/</button>
+        <button class="calc-btn op" onclick="setOp('*')">×</button>
+        <button class="calc-btn op" onclick="backspace()">
+            <i class="fa-solid fa-delete-left"></i>
+        </button>
+
+        <button class="calc-btn num" onclick="appendNum('7')">7</button>
+        <button class="calc-btn num" onclick="appendNum('8')">8</button>
+        <button class="calc-btn num" onclick="appendNum('9')">9</button>
+        <button class="calc-btn op" onclick="setOp('-')">−</button>
+
+        <button class="calc-btn num" onclick="appendNum('4')">4</button>
+        <button class="calc-btn num" onclick="appendNum('5')">5</button>
+        <button class="calc-btn num" onclick="appendNum('6')">6</button>
+        <button class="calc-btn op" onclick="setOp('+')">+</button>
+
+        <button class="calc-btn num" onclick="appendNum('1')">1</button>
+        <button class="calc-btn num" onclick="appendNum('2')">2</button>
+        <button class="calc-btn num" onclick="appendNum('3')">3</button>
+        <button class="calc-btn eq" onclick="calculate()">=</button>
+
+        <button class="calc-btn num zero" onclick="appendNum('0')">0</button>
+        <button class="calc-btn num" onclick="appendNum('.')">.</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentInput = "0";
+let firstOperand = null;
+let operator = null;
+let resetNext = false;
+const display = document.getElementById("display");
+
+function updateDisplay() {
+    display.textContent = currentInput;
+}
+
+function appendNum(n) {
+    if (resetNext) { currentInput = "0"; resetNext = false; }
+    if (n === "." && currentInput.includes(".")) return;
+    currentInput = currentInput === "0" && n !== "." ? n : currentInput + n;
+    updateDisplay();
+}
+
+function setOp(op) {
+    if (operator && !resetNext) calculate();
+    firstOperand = parseFloat(currentInput);
+    operator = op;
+    resetNext = true;
+}
+
+function clearCalc() {
+    currentInput = "0";
+    firstOperand = null;
+    operator = null;
+    resetNext = false;
+    updateDisplay();
+}
+
+function backspace() {
+    if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+    } else {
+        currentInput = "0";
+    }
+    updateDisplay();
+}
+
+async function calculate() {
+    if (operator === null || firstOperand === null) return;
+    const res = await fetch("{% url 'calculator_compute' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({
+            a: firstOperand,
+            b: parseFloat(currentInput),
+            op: operator,
+        }),
+    });
+    const data = await res.json();
+    currentInput = String(data.result);
+    operator = null;
+    firstOperand = null;
+    resetNext = true;
+    updateDisplay();
+}
+</script>
+{% endblock %}
